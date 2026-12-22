@@ -26,6 +26,8 @@ There are a small number of environment variables that are interpreted directly 
 - `REMOTE_NAME`: name of the `rclone` "remote" that defines the target datastore - this can be either the _name_ of a remote that is configured with standard rclone environment variables or configuration file, or it can be a [_connection string_](https://rclone.org/docs/#connection-strings) starting with `:` that provides the remote configuration inline, e.g. `:s3,env_auth`.  The default value if not specified is `store`, which would then typically be configured with environment variables of the form `RCLONE_CONFIG_STORE_{option}`.
 - `UPLOAD_PREFIX`: optional prefix to prepend to the generated file name to give the final location within the rclone remote.  For example, if the remote is S3 this could be the name of the bucket.
 
+All files written by the scripts go under `/scratch`, so the image can run with a read-only root filesystem provided a read-write volume (e.g. an `emptyDir` in Kubernetes) is mounted at `/scratch`.
+
 ## Database connection parameters
 
 The parameters for connection to the database are provided using the native methods of each database client.  Typically this is either a set of environment variables, command-line options, or a bind-mounted configuration file, or a combination of all these.

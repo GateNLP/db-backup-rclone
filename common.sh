@@ -82,7 +82,7 @@ function upload() {
 function do_backup() {
   check_config
 
-  touch /tmp/started-at
+  touch /scratch/started-at
 
   BACKUP_DIR=$(mktemp -d /scratch/backup.XXXXXX)
   trap 'rm -rf $BACKUP_DIR' EXIT
@@ -95,7 +95,7 @@ function do_backup() {
       DEST_FILE_PATTERN="${DEST_FILE_NO_GZ%.sql}.sql.gz"
     fi
 
-    DEST_FILE=$( date -r /tmp/started-at +"$DEST_FILE_PATTERN" | sed -e 's/[^a-zA-Z0-9_.\/]\+/-/g' -e 's/^-\|-$//g' )
+    DEST_FILE=$( date -r /scratch/started-at +"$DEST_FILE_PATTERN" | sed -e 's/[^a-zA-Z0-9_.\/]\+/-/g' -e 's/^-\|-$//g' )
 
     check_filename "${DEST_FILE}"
 
@@ -131,7 +131,7 @@ function do_backup() {
       IFS="$OIFS"
       export DB
       THIS_DEST_FILE_PATTERN="$( echo -n "${DEST_FILE_PATTERN}" | envsubst '$DB' )"
-      DEST_FILE=$( date -r /tmp/started-at +"$THIS_DEST_FILE_PATTERN" | sed -e 's/[^a-zA-Z0-9_.\/]\+/-/g' -e 's/^-\|-$//g' )
+      DEST_FILE=$( date -r /scratch/started-at +"$THIS_DEST_FILE_PATTERN" | sed -e 's/[^a-zA-Z0-9_.\/]\+/-/g' -e 's/^-\|-$//g' )
 
       check_filename "${DEST_FILE}"
 
