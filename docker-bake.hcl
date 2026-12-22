@@ -6,6 +6,10 @@ variable VERSION_RCLONE {
   default = "v1.75.2"
 }
 
+variable VERSION_RAGE {
+  default = "0.13.0"
+}
+
 variable TAGS {
   default = ["latest", "rclone-${VERSION_RCLONE}"]
   type = list(string)
@@ -55,6 +59,7 @@ target "default" {
   tags = flatten([for tag in TAGS: [for tail in db.tails: "${DBBR_REGISTRY}${db.kind}-backup-rclone:${tag}${tail}"]])
   args = {
     VERSION_RCLONE = VERSION_RCLONE
+    VERSION_RAGE = VERSION_RAGE
     VERSION_DB = db.ver
   }
 }

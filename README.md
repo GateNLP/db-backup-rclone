@@ -146,20 +146,24 @@ The `UPLOAD_PREFIX` should be of the form `sharename/path`
 
 By default, the SQL dump files are stored as-is in the remote data store.  If this is an off-site backup it may be desirable to have the files encrypted before upload.
 
-These images support encryption using [rage](https://github.com/str4d/rage), which implements the https://age-encryption.org/v1 spec for file encryption.  It encrypts the data stream with a random key using the `ChaCha20-Poly1305` cipher, then encrypts the session key using an elliptic curve asymmetric cipher.  The `rage` implementation can use the SSH `ed25519` key format, and that is the simplest way to enable encryption:
-
-1. Generate a public & private key pair using `ssh-keygen -t ed25519`
-2. Mount the _public_ key into your backup container
-3. set `ENCRYPT_RECIPIENTS_FILE=/path/to/id_ed25519.pub`
-
-This will encrypt all files using the given public key (adding a `.age` extension to the file name) before uploading them to the data store.  If you need to restore from such a file then you can decrypt it using the corresponding _private_ key, e.g. for PostgreSQL:
-
+These images support encryption using [rage](https://github.com/str4d/rage), which implements the https://age-encryption.org/v1 spec for file encryption.  It encrypts the data stream with a random key using the `ChaCha20-Poly1305` cipher, then encrypts the session key using an asymmetric cipher.  To encrypt your backups you will need a public & private key pair - this can either be a native `age` key generated with `rage-keygen` (including the latest post-quantum key type introduced by rage v0.13.0):
 ```shell
-rage -d -i /path/to/id_ed25519 mydb.sql.gz.age | gunzip | psql -X -d newdb
+rage-keygen -o private-key.txt
+rage-keygen -y private-key.txt > recipient.txt
 ```
 
-Alternatively you can generate standard `age` key pairs using `rage-keygen` and then specify the `age1....` identity string directly in the environment variable `ENCRYPT_RECIPIENTS`, then use the corresponding private keys to decrypt when you need to restore from the backups.
+Or an SSH RSA or `ed25519` key generated with `ssh-keygen` (post-quantum SSH keys such as `mldsa44-ed25519` are not currently supported by `rage`):
+```shell
+ssh-keygen -t ed25519
+```
 
+In either case you need to mount the _public_ key into your backup container and then set `ENCRYPT_RECIPIENTS_FILE=/path/to/recipient.txt` (or `/path/to/id_ed25519.pub` for an SSH key).
+
+This will encrypt all files using the public key (adding a `.age` extension to the file name) before uploading them to the data store.  If you need to restore from such a file then you can decrypt it using the corresponding _private_ key, e.g. for PostgreSQL:
+
+```shell
+rage -d -i /path/to/private-key.txt mydb.sql.gz.age | gunzip | psql -X -d newdb
+```
 
 ## Developer information
 
